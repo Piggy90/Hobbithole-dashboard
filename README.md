@@ -1,48 +1,75 @@
-# Hobbithole Dashboard - Zero-Config Homelab Dashboard
+<p align="center">
+  <img src="public/images/banner.png" alt="Hobbithole Dashboard — zero-config homelab dashboard" width="100%">
+</p>
 
-![Hobbithole Dashboard Showcase](https://raw.githubusercontent.com/Piggy90/Hobbithole-dashboard/main/public/images/dashboard-showcase.gif)
+<p align="center">
+  <strong>A blazing fast, responsive, self-configuring dashboard for your homelab.</strong><br>
+  Smart Docker auto-detection, a cinematic weather widget, and cross-device
+  settings sync via a tiny config API.
+</p>
 
-A blazing fast, responsive, self‑configuring dashboard for your homelab. Smart Docker auto‑detection, a cinematic weather widget, and **cross‑device settings sync** via a tiny config API.
+<p align="center">
+  <img alt="Latest release" src="https://img.shields.io/github/v/release/Piggy90/Hobbithole-dashboard?style=flat-square">
+  <img alt="Docker pulls" src="https://img.shields.io/docker/pulls/piggyoriginal/hobbithole-dashboard?style=flat-square">
+  <img alt="Docker image" src="https://img.shields.io/badge/docker-piggyoriginal%2Fhobbithole--dashboard-2496ED?style=flat-square">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green?style=flat-square">
+  <img alt="Stars" src="https://img.shields.io/github/stars/Piggy90/Hobbithole-dashboard?style=flat-square">
+</p>
 
-> **v1.10.4** — **Canvas widgets stay on screen on narrower windows**, **Click a widget name → that widget's settings**. Details below.
->
-> Previously in **v1.10.3**: Discover containers that have no tile, Pinned label `hobbithole.tile=<tile id>`.
->
-> **Upgrade tip:** always pull **both** images (`hobbithole-dashboard` **and** `hobbithole-config-api`) to the **same version**. The API is required for sync, wallpapers, themes, widgets, and auth.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#whats-new">What's new</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="#license">License</a>
+</p>
 
-## What's new in v1.10.4
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Piggy90/Hobbithole-dashboard/main/public/images/dashboard-showcase.gif" alt="Hobbithole Dashboard Showcase" width="100%">
+</p>
 
-### Added
+## Features
 
-- **Canvas widgets stay on screen on narrower windows** — stored canvas positions (x/width) are clamped to the current container width on load, and dragging stops at the canvas right edge.
-- **Click a widget name → that widget's settings** — on Home, clicking a standalone widget's title opens Settings at Home Widgets with that added widget highlighted in the Added list.
+**Auto-detection & tiles**
 
-## What's new in v1.10.3
+- **Smart Docker Detection** — auto-detects containers via image name + dashboard-icons CDN (1000+ apps)
+- **Discover containers that have no tile** — on open, the dashboard looks at running containers
+- **Pinned label `hobbithole.tile=<tile id>`** — when the container name and the port do not point at the same container, this compose label wins
+- **Dynamic IP Auto-Detection**
+- **Live status dots** — green/red ping on every tile
+- **⋯ Tile menu** — pin / edit / delete
+- **Container quick actions** — Start / Stop / Restart on tiles; matches by port **or** container/compose name
 
-### Added
+**Widgets**
 
-- **Discover containers that have no tile** — on open, the dashboard looks at running containers.
-- **Pinned label `hobbithole.tile=<tile id>`** — (2026-11-15) — when the container name and the port do not point at the same container, this compose label wins.
-- **Clock in the header** — (2026-11-15) — time and date under the title.
+- **Live App Widgets** — server-side fetched, cached per type (SABnzbd, Pi-hole, Sonarr/Radarr, Jellyfin, Plex, …)
+- **Cinematic Weather Widget** — expandable hourly (3-hour blocks) + 7-day outlook, search location by city name (no coordinates needed), animated backdrop (rain, snow, sun; toggle in settings), Buienradar / Open-Meteo hybrid (free; no API key for Open-Meteo)
+- **Live weather radar** — Weerenradar (Europe) + RainViewer global; home widget + expanded panel
+- **Canvas mode** — free-place home widgets; preference synced via config-api. Canvas widgets stay on screen on narrower windows, and clicking a widget name opens that widget's settings
+- **Command Palette** (`Cmd/Ctrl+K`) — fuzzy launcher for apps + actions
+- **Clock in the header** — time and date under the title
 
-## Optional authentication (how to enable)
+**Look & feel**
 
-Default remains **open / zero-config**. When you want login (e.g. before nginx / NPM / Cloudflare):
+- **Theme engine** — curated experiences (Classic, Glass Ocean, Midnight Neon, Nordic Frost)
+- **Customizable look** — accent color, card transparency, wallpapers, animated weather backdrop
+- **Cross-device wallpapers** — static image, dynamic time-of-day slots (5), and live video; files under config-api `data/wallpapers/`
+- **Responsive UI** (desktop/mobile aware)
+- **Drag & Drop** layout
 
-1. **UI (recommended):** Settings → Security → enable “Secure this dashboard”. First browser creates the admin.
-2. **Compose lock (ops):** set `AUTH_ENABLED=true` on **config-api** (optional `SESSION_SECRET`).
-3. **Do not** put port `8086` on the public internet without auth (or reverse-proxy auth).
+**Control & metrics**
 
-## USB Eject Configuration
+- **First-Run Wizard** (zero setup)
+- **Cross-device settings sync** via lightweight config API
+- **Proxmox / VM control** — status + start/stop/restart for VMs and LXCs
+- **USB & External Storage Management** — safely unmount USB / external SSDs (SIGNAL or NATIVE eject, see [Configuration](#configuration))
+- **Live p95 Resource Metrics** — on-demand CPU/RAM benchmark for containers
+- **Optional authentication** — open / zero-config by default, login when you want it (see [Configuration](#configuration))
 
-The dashboard supports two methods for safely unmounting external drives:
+## Quick start
 
-1.  **`SIGNAL` Mode (Default)**: The container writes a signal file. A simple script on your host (provided in the GitHub repo) monitors these signals and performs the actual `umount`. This is the safest method as it doesn't require extra Docker permissions.
-2.  **`NATIVE` Mode**: The dashboard performs the `umount` command directly from within the container.
-    *   **Requirement**: You must add `privileged: true` to the `config-api` service in your Docker Compose.
-    *   **Environment Variable**: Set `USB_EJECT_METHOD=native` on the `config-api` service.
-
-## Install via Docker Compose
+Install via Docker Compose:
 
 ```yaml
 services:
@@ -87,40 +114,68 @@ networks:
 mkdir -p data && chmod 777 data
 ```
 
-## Pull the images directly
+Then open `http://<your-server>:8086` and follow the first-run wizard.
+
+Or pull the images directly:
 
 ```
 docker pull piggyoriginal/hobbithole-dashboard
 docker pull piggyoriginal/hobbithole-config-api
 ```
 
-## Features
+> **Upgrade tip:** always pull **both** images (`hobbithole-dashboard` **and**
+> `hobbithole-config-api`) to the **same version**. The API is required for sync,
+> wallpapers, themes, widgets, and auth.
 
-- **Canvas widgets stay on screen on narrower windows** (v1.10.4) — stored canvas positions (x/width) are clamped to the current container width on load, and dragging stops at…
-- **Click a widget name → that widget's settings** (v1.10.4) — on Home, clicking a standalone widget's title opens Settings at Home Widgets with that added widget…
-- **Discover containers that have no tile** (v1.10.3) — on open, the dashboard looks at running containers.
-- **Pinned label `hobbithole.tile=<tile id>`** (v1.10.3) — (2026-11-15) — when the container name and the port do not point at the same container, this compose label…
-- **Cross‑device wallpapers** (v1.9.10) — static image, dynamic time-of-day slots (5), and live video; files under config-api `data/wallpapers/`
-- **Container quick actions** (improved v1.9.10) — Start / Stop / Restart on tiles; matches by port **or** container/compose name
-- **Live weather radar** (v1.9.9+) — Weerenradar (Europe) + RainViewer global; home widget + expanded panel
-- **Canvas mode** (GA) — free-place home widgets; preference synced via config-api
-- **Theme engine** (v1.9.0+) — curated experiences (Classic, Glass Ocean, Midnight Neon, Nordic Frost)
-- **USB & External Storage Management** (v1.9.2) — safely unmount USB / external SSDs (SIGNAL or NATIVE eject)
-- **Live p95 Resource Metrics** (v1.9.2) — on-demand CPU/RAM benchmark for containers
-- **Proxmox / VM control** (v1.9.4) — status + start/stop/restart for VMs and LXCs
-- **First‑Run Wizard** (zero setup)
-- **Smart Docker Detection** — auto‑detects containers via image name + dashboard‑icons CDN (1000+ apps)
-- **Dynamic IP Auto‑Detection**
-- **Customizable look** — accent color, card transparency, wallpapers, animated weather backdrop
-- **Responsive UI** (desktop/mobile aware)
-- **Drag & Drop** layout
-- **Cross‑device settings sync** via lightweight config API
-- **Cinematic Weather Widget**
-  - Expandable hourly (3‑hour blocks) + 7‑day outlook
-  - Search location by city name (no coordinates needed)
-  - Animated backdrop: rain, snow, sun (toggle in settings)
-  - Buienradar / Open‑Meteo hybrid (free; no API key for Open‑Meteo)
-- **Live App Widgets** — server‑side fetched, cached per type (SABnzbd, Pi‑hole, Sonarr/Radarr, Jellyfin, Plex, …)
-- **Command Palette** (`Cmd/Ctrl+K`) — fuzzy launcher for apps + actions
-- **⋯ Tile menu** — pin / edit / delete
-- **Live status dots** — green/red ping on every tile
+## Configuration
+
+### Optional authentication
+
+Default remains **open / zero-config**. When you want login (e.g. before nginx / NPM / Cloudflare):
+
+1. **UI (recommended):** Settings → Security → enable “Secure this dashboard”. First browser creates the admin.
+2. **Compose lock (ops):** set `AUTH_ENABLED=true` on **config-api** (optional `SESSION_SECRET`).
+3. **Do not** put port `8086` on the public internet without auth (or reverse-proxy auth).
+
+### USB eject
+
+The dashboard supports two methods for safely unmounting external drives:
+
+1. **`SIGNAL` Mode (Default)**: The container writes a signal file. A simple script on your host (provided in the GitHub repo) monitors these signals and performs the actual `umount`. This is the safest method as it doesn't require extra Docker permissions.
+2. **`NATIVE` Mode**: The dashboard performs the `umount` command directly from within the container.
+   - **Requirement**: You must add `privileged: true` to the `config-api` service in your Docker Compose.
+   - **Environment Variable**: Set `USB_EJECT_METHOD=native` on the `config-api` service.
+
+## What's new
+
+**v1.10.4** — Canvas widgets stay on screen on narrower windows; click a widget
+name to open that widget's settings.
+
+**v1.10.3** — Discover containers that have no tile; pinned label
+`hobbithole.tile=<tile id>`; clock in the header.
+
+Full history: see [CHANGELOG.md](CHANGELOG.md).
+
+## FAQ
+
+**Do I need both containers?**
+Yes. The dashboard is the UI; the config-api provides cross-device settings sync,
+wallpapers, themes, widgets and auth. Always run both on the same version.
+
+**Is it safe to expose port 8086 to the internet?**
+Not without authentication. Either enable the built-in login (Settings →
+Security) or put it behind a reverse proxy with auth. See
+[Optional authentication](#optional-authentication).
+
+**A container got the wrong tile. How do I pin the right one?**
+Add the compose label `hobbithole.tile=<tile id>` to the container — the label
+wins over name/port matching.
+
+**Where are my settings stored?**
+In the config-api `data/` folder (including auth data under `data/auth/` and
+wallpapers under `data/wallpapers/`). Back up that folder and your setup
+survives reinstalls.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
