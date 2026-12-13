@@ -3,6 +3,11 @@
 ## [v1.10.4-dev] - 2026-11-15
 ### In uitvoering (In Progress)
 - Nieuwe features voor de volgende release.
+### Toegevoegd (Added)
+- **Klik op widgetnaam → instellingen van die widget** — op Home opent een klik op de
+  titel van een standalone widget Settings bij Home Widgets, met dat toegevoegde widget
+  gemarkeerd in de lijst Toegevoegd. Dubbelklik hernoemt nog steeds inline; Escape annuleert.
+  De titel toont een hint (klik = instellingen, dubbelklik = hernoemen) en een pointer-cursor.
 
 ## [v1.10.3] - 2026-10-04
 ### Toegevoegd (Added)

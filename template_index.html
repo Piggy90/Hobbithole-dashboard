@@ -475,8 +475,9 @@
             cursor: grabbing;
         }
         /* v1.8.1: inline rename — dubbelklik op title → editable input */
+        /* v1.10.4-dev: klik op widgetnaam → instellingen van die widget */
         .standalone-block-title {
-            cursor: text;
+            cursor: pointer;
             padding: 2px 6px;
             margin-left: 4px;
             border-radius: var(--card-radius-xs);
@@ -485,6 +486,12 @@
         }
         .standalone-block-title:hover {
             background: rgba(255, 255, 255, 0.06);
+        }
+        /* v1.10.4-dev: rij gemarkeerd na klik op widgetnaam */
+        .app-item.settings-widget-target {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+            border-radius: var(--card-radius-xs);
         }
         .standalone-block-title-input {
             padding: 2px 6px;
@@ -11453,6 +11460,38 @@ function openSettingsAtWidgets() {
     }, 100);
 }
 
+
+// v1.10.4-dev: klik op een widgetnaam op Home → Settings, Home Widgets open,
+// dat ene toegevoegde widget gemarkeerd. Hernoemen blijft dubbelklik.
+function openWidgetSettingsFromTitle(event, blockId) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const layout = getHomeLayout();
+    const block = (layout.blocks || []).find(b => b.id === blockId);
+    if (!block) return;
+    if (typeof openSettingsAtWidgets !== 'function') return;
+    openSettingsAtWidgets();
+    setTimeout(() => {
+        if (typeof scrollSettingsToSection === 'function') {
+            scrollSettingsToSection('section-home-widgets');
+        }
+        // Toegevoegd-rijen hebben geen data-attribuut met de block-id; de
+        // verwijderknop draagt wél de id in zijn onclick. Index-match als vangnet.
+        const blocks = (layout.blocks || []);
+        const targetIdx = blocks.findIndex(b => b.id === blockId);
+        const rows = document.querySelectorAll('#setting-widget-list .app-item');
+        rows.forEach((row, rowIdx) => {
+            const btn = row.querySelector('button');
+            const del = btn && btn.getAttribute('onclick') || '';
+            const hit = del.indexOf(blockId) !== -1 || rowIdx === targetIdx;
+            row.classList.toggle('settings-widget-target', hit);
+            if (hit) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => row.classList.remove('settings-widget-target'), 1600);
+            }
+        });
+    }, 140);
+}
+
 // ===== HUB PRODUCT UPDATE CHECK (v1.10.2) =====
 // Quiet footer badge + Settings Help panel when Docker Hub has a newer release tag.
 const HUB_UPDATE_DISMISS_KEY = 'hobbithole_dismissed_hub_update';
@@ -13465,7 +13504,7 @@ function renderStandaloneWidgets() {
             <div class="standalone-block-header">
                 <div style="display: flex; align-items: center; min-width: 0; flex: 1;">
                     <span class="standalone-block-drag" title="Sleep om te verplaatsen">⋮⋮</span>
-                    <span class="standalone-block-title" title="Dubbelklik om te hernoemen" ondblclick="renameStandaloneBlock('${block.id}', this)">${escapeHtmlSafe(headerLabel)}</span>
+                    <span class="standalone-block-title" title="${escapeHtmlSafe(t('ui.widgetTitleHint', 'Klik: instellingen van dit widget · Dubbelklik: hernoemen'))}" data-block-title="${block.id}" onclick="openWidgetSettingsFromTitle(event, '${block.id}')" ondblclick="renameStandaloneBlock('${block.id}', this)">${escapeHtmlSafe(headerLabel)}</span>
                 </div>
                 <div class="standalone-block-actions">
                     <button class="standalone-block-action" onclick="openStandaloneMenu(event, '${block.id}')" title="Acties">⋯</button>

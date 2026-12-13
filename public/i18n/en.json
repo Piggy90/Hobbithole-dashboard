@@ -399,7 +399,8 @@
         "deleteLabel": "Delete",
         "benchmarkCompleted": "Benchmark completed!",
         "canvasModeOn": "Canvas mode on (synced)",
-        "canvasModeOff": "Canvas mode off (synced)"
+        "canvasModeOff": "Canvas mode off (synced)",
+        "widgetTitleHint": "Click: settings for this widget · Double-click: rename"
     },
     "scanner": {
         "searchingContainers": "🔍 Searching for Docker containers...",

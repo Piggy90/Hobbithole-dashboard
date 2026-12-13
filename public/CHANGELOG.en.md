@@ -3,6 +3,11 @@
 ## [v1.10.4-dev] - 2026-11-15
 ### In progress
 - New features for the next release.
+### Added
+- **Click a widget name → that widget's settings** — on Home, clicking a standalone
+  widget's title opens Settings at Home Widgets with that added widget highlighted in
+  the Added list. Double-click still renames inline; Escape cancels. The title shows a
+  hint (click = settings, double-click = rename) and a pointer cursor.
 
 ## [v1.10.3] - 2026-10-04
 ### Added

@@ -399,7 +399,8 @@
         "deleteLabel": "Verwijderen",
         "benchmarkCompleted": "Benchmark voltooid!",
         "canvasModeOn": "Canvas mode aan (gesynchroniseerd)",
-        "canvasModeOff": "Canvas mode uit (gesynchroniseerd)"
+        "canvasModeOff": "Canvas mode uit (gesynchroniseerd)",
+        "widgetTitleHint": "Klik: instellingen van dit widget · Dubbelklik: hernoemen"
     },
     "scanner": {
         "searchingContainers": "🔍 Zoeken naar Docker containers...",
