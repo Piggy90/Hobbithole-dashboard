@@ -1,8 +1,10 @@
 # Hobbithole Cinema Dashboard — Changelog
 
-## [v1.10.4-dev] - 2026-12-13
+## [v1.10.5-dev] - 2026-12-13
 ### In progress
 - New features for the next release.
+
+## [v1.10.4] - 2026-12-13
 ### Added
 - **Canvas widgets stay on screen on narrower windows** — stored canvas positions
   (x/width) are clamped to the current container width on load, and dragging stops at

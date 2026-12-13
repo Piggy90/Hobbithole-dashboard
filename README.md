@@ -4,11 +4,18 @@
 
 A blazing fast, responsive, self‑configuring dashboard for your homelab. Smart Docker auto‑detection, a cinematic weather widget, and **cross‑device settings sync** via a tiny config API.
 
-> **v1.10.3** — **Discover containers that have no tile**, **Pinned label `hobbithole.tile=<tile id>`**, **Clock in the header**. Details below.
+> **v1.10.4** — **Canvas widgets stay on screen on narrower windows**, **Click a widget name → that widget's settings**. Details below.
 >
-> Previously in **v1.10.2**: Bookmarks: icon from URL or slug, Edit bookmarks.
+> Previously in **v1.10.3**: Discover containers that have no tile, Pinned label `hobbithole.tile=<tile id>`.
 >
 > **Upgrade tip:** always pull **both** images (`hobbithole-dashboard` **and** `hobbithole-config-api`) to the **same version**. The API is required for sync, wallpapers, themes, widgets, and auth.
+
+## What's new in v1.10.4
+
+### Added
+
+- **Canvas widgets stay on screen on narrower windows** — stored canvas positions (x/width) are clamped to the current container width on load, and dragging stops at the canvas right edge.
+- **Click a widget name → that widget's settings** — on Home, clicking a standalone widget's title opens Settings at Home Widgets with that added widget highlighted in the Added list.
 
 ## What's new in v1.10.3
 
@@ -17,31 +24,6 @@ A blazing fast, responsive, self‑configuring dashboard for your homelab. Smart
 - **Discover containers that have no tile** — on open, the dashboard looks at running containers.
 - **Pinned label `hobbithole.tile=<tile id>`** — (2026-11-15) — when the container name and the port do not point at the same container, this compose label wins.
 - **Clock in the header** — (2026-11-15) — time and date under the title.
-
-## What's new in v1.10.2
-
-### Added
-
-- **Bookmarks: icon from URL or slug** — the icon field is no longer emoji-only (`maxlength=3` used to truncate a pasted link).
-- **Edit bookmarks** — ✎ on an existing row (visible on hover) opens the same form with name/URL/icon filled in.
-- **Change password** — Settings → Security while signed in (current + new).
-- **Hub update check** — config-api `GET /api/updates/check` reads newest release tags for `piggyoriginal/hobbithole-dashboard` + `…-config-api` (30m cache).
-- **Settings: more collapsible sections** — Apps, Docker scan, Home widgets, Backup, Search, Weather, Feedback, Benchmark (plus existing imports/integrations).
-
-### Fixed
-
-- **Password managers did not see the login form** — (2026-09-16) — the overlay started as `display:none` (first scan misses the fields) and the **Show** button sat on top of the password field…
-- **Login cookie expired while you were still using the dashboard** — the server slid the session 14 days on every request, the browser cookie `Max-Age` did not.
-- **Changelog modal: long bullets truncated** — the renderer took only the first line of each `-` item; wrapped continuation lines in CHANGELOG.md were dropped.
-- **Changelog modal: dates hidden** — the version-header date (`## [vX] - YYYY-MM-DD`) and inline `(YYYY-MM-DD)` on bullets are no longer shown.
-- **Weather widget: panel overlapped the weather card** — (2026-08-29) — the expanded panel used a **fixed** `top` (100px, 80px under the mobile media query) while the card above it grows with its content.
-- **Rain chart: bars sat on two different baselines** — (2026-08-29) — the time label was a flex child *inside* the bar column, but only every third bar has one.
-- **Radar playback frames never released their memory** — `buildWeerenradarFrameCanvases()` builds a fresh set of detached canvases on every refresh, one per timestep (`1024×639` = 2.6 MB of backing store each, up to…
-- **Auth UI copy when login is off but accounts exist** — status + button say “Turn login back on” (same email/password, no new first-run); disable confirm/toast state that accounts are kept.
-
-### Security
-
-- **Docker socket removed from the web server** — `docker-compose.hub.yml` also mounted `/var/run/docker.sock` on the `dashboard` (nginx) service, labelled "required for Docker container auto-detection".
 
 ## Optional authentication (how to enable)
 
@@ -114,11 +96,10 @@ docker pull piggyoriginal/hobbithole-config-api
 
 ## Features
 
+- **Canvas widgets stay on screen on narrower windows** (v1.10.4) — stored canvas positions (x/width) are clamped to the current container width on load, and dragging stops at…
+- **Click a widget name → that widget's settings** (v1.10.4) — on Home, clicking a standalone widget's title opens Settings at Home Widgets with that added widget…
 - **Discover containers that have no tile** (v1.10.3) — on open, the dashboard looks at running containers.
 - **Pinned label `hobbithole.tile=<tile id>`** (v1.10.3) — (2026-11-15) — when the container name and the port do not point at the same container, this compose label…
-- **Clock in the header** (v1.10.3) — (2026-11-15) — time and date under the title.
-- **Bookmarks: icon from URL or slug** (v1.10.2) — the icon field is no longer emoji-only (`maxlength=3` used to truncate a pasted link).
-- **Edit bookmarks** (v1.10.2) — ✎ on an existing row (visible on hover) opens the same form with name/URL/icon filled in.
 - **Cross‑device wallpapers** (v1.9.10) — static image, dynamic time-of-day slots (5), and live video; files under config-api `data/wallpapers/`
 - **Container quick actions** (improved v1.9.10) — Start / Stop / Restart on tiles; matches by port **or** container/compose name
 - **Live weather radar** (v1.9.9+) — Weerenradar (Europe) + RainViewer global; home widget + expanded panel

@@ -1,8 +1,10 @@
 # Hobbithole Cinema Dashboard - Changelog
 
-## [v1.10.4-dev] - 2026-12-13
+## [v1.10.5-dev] - 2026-12-13
 ### In uitvoering (In Progress)
 - Nieuwe features voor de volgende release.
+
+## [v1.10.4] - 2026-12-13
 ### Toegevoegd (Added)
 - **Canvas-widgets blijven in beeld op smallere schermen** — opgeslagen canvasposities
   (x/breedte) worden bij het laden begrensd tot de actuele containerbreedte, en slepen
