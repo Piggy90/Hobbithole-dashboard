@@ -1,6 +1,6 @@
 # Hobbithole Cinema Dashboard — Changelog
 
-## [v1.10.4-dev] - 2026-11-15
+## [v1.10.4-dev] - 2026-12-13
 ### In progress
 - New features for the next release.
 ### Added
