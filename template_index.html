@@ -13517,6 +13517,7 @@ function renderStandaloneWidgets() {
         // Canvas mode: position absolutely + bind free-drag
         if (canvasOn) {
             ensureCanvasPosition(block);
+            clampCanvasBlockToContainer(block, container);
             div.style.left   = (block.x || 0) + 'px';
             div.style.top    = (block.y || 0) + 'px';
             div.style.width  = (block.w || 320) + 'px';
@@ -13668,6 +13669,22 @@ function findFreeCanvasSlot(newW, newH, existingBlocks, containerWidth) {
     return { x: 0, y: lowestY + CANVAS_GRID };
 }
 
+// v1.10.4-dev: canvasposities binnen de containerbreedte houden.
+// Opgeslagen x/w kan van een breder scherm komen (of van een handmatige drag);
+// zonder clamp valt zo'n widget buiten het canvas en dus buiten het scherm.
+function clampCanvasBlockToContainer(block, container) {
+    if (!block || !container) return;
+    if (typeof block.x !== 'number' || typeof block.w !== 'number') return;
+    const padL = parseFloat(getComputedStyle(container).paddingLeft) || 0;
+    const padR = parseFloat(getComputedStyle(container).paddingRight) || 0;
+    const avail = Math.max(0, container.clientWidth - padL - padR);
+    if (avail <= 0) return;
+    const w = Math.min(block.w, avail);
+    const maxX = Math.max(0, avail - w);
+    block.x = Math.min(Math.max(0, Math.round(block.x / CANVAS_GRID) * CANVAS_GRID), Math.floor(maxX / CANVAS_GRID) * CANVAS_GRID);
+    block.w = w;
+}
+
 function ensureCanvasPosition(block) {
     if (typeof block.x === 'number' && typeof block.y === 'number') return;
     const layout = getHomeLayout();
@@ -13706,7 +13723,17 @@ function attachCanvasDrag(blockEl, blockId) {
         if (!dragging || e.pointerId !== pointerId) return;
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
-        const newX = Math.max(0, Math.round((blockStartX + dx) / CANVAS_GRID) * CANVAS_GRID);
+        // v1.10.4-dev: niet voorbij de rechterrand van het canvas slepen.
+        const dragContainer = document.getElementById('standalone-widgets');
+        const dragW = parseFloat(blockEl.style.width) || blockEl.offsetWidth || 0;
+        let maxDragX = Infinity;
+        if (dragContainer && dragW > 0) {
+            const cs = getComputedStyle(dragContainer);
+            const avail = dragContainer.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+            maxDragX = Math.max(0, avail - dragW);
+        }
+        const snappedX = Math.round((blockStartX + dx) / CANVAS_GRID) * CANVAS_GRID;
+        const newX = Math.min(Math.max(0, snappedX), Math.floor(maxDragX / CANVAS_GRID) * CANVAS_GRID);
         const newY = Math.max(0, Math.round((blockStartY + dy) / CANVAS_GRID) * CANVAS_GRID);
         blockEl.style.left = newX + 'px';
         blockEl.style.top  = newY + 'px';

@@ -4,6 +4,9 @@
 ### In progress
 - New features for the next release.
 ### Added
+- **Canvas widgets stay on screen on narrower windows** — stored canvas positions
+  (x/width) are clamped to the current container width on load, and dragging stops at
+  the canvas right edge. Widgets saved on a wider screen, or dragged too far, fell off-screen.
 - **Click a widget name → that widget's settings** — on Home, clicking a standalone
   widget's title opens Settings at Home Widgets with that added widget highlighted in
   the Added list. Double-click still renames inline; Escape cancels. The title shows a

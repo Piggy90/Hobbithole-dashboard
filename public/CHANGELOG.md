@@ -4,6 +4,10 @@
 ### In uitvoering (In Progress)
 - Nieuwe features voor de volgende release.
 ### Toegevoegd (Added)
+- **Canvas-widgets blijven in beeld op smallere schermen** — opgeslagen canvasposities
+  (x/breedte) worden bij het laden begrensd tot de actuele containerbreedte, en slepen
+  stopt aan de rechterrand van het canvas. Widgets van een breder scherm of een te verre
+  sleep vielen anders buiten beeld.
 - **Klik op widgetnaam → instellingen van die widget** — op Home opent een klik op de
   titel van een standalone widget Settings bij Home Widgets, met dat toegevoegde widget
   gemarkeerd in de lijst Toegevoegd. Dubbelklik hernoemt nog steeds inline; Escape annuleert.
